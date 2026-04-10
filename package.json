@@ -1,0 +1,21 @@
+{
+  "name": "copilot-local",
+  "version": "0.1.0",
+  "description": "Wrapper for GitHub Copilot CLI to use local LLMs",
+  "type": "module",
+  "bin": {
+    "copilot-local": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "postbuild": "printf '#!/usr/bin/env node\\n' | cat - dist/index.js > dist/index.js.tmp && mv dist/index.js.tmp dist/index.js && chmod +x dist/index.js",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^5"
+  }
+}
