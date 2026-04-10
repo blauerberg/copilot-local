@@ -2,6 +2,10 @@
 
 A wrapper CLI for [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli) that makes it easy to use local LLMs. It reads environment variables from a config file and launches the `copilot` command with them set.
 
+## Motivation
+
+Claude Code supports [loading environment variables from a JSON config file](https://code.claude.com/docs/en/env-vars), which makes it easy to redirect API calls to any local LLM. GitHub Copilot CLI has no equivalent feature, so switching the API endpoint requires manually setting environment variables each time. This small wrapper brings the same convenience to Copilot CLI.
+
 ## Requirements
 
 - Node.js 22+
