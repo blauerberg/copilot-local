@@ -15,26 +15,8 @@ All other arguments are passed through to copilot.
 
 Config file format (${configPath}):
   {
-    "gpt-oss-20b-ollama": {
+    "gpt-oss-20b": {
       "COPILOT_PROVIDER_BASE_URL": "http://localhost:11434/v1",
-      "COPILOT_PROVIDER_API_KEY": "dummy",
-      "COPILOT_PROVIDER_TYPE": "openai",
-      "COPILOT_MODEL": "gpt-oss-20b",
-      "COPILOT_PROVIDER_MAX_PROMPT_TOKENS": 32000,
-      "COPILOT_PROVIDER_MAX_OUTPUT_TOKENS": 64000,
-      "COPILOT_OFFLINE": true
-    },
-    "gpt-oss-20b-lmstudio": {
-      "COPILOT_PROVIDER_BASE_URL": "http://localhost:1234/v1",
-      "COPILOT_PROVIDER_API_KEY": "dummy",
-      "COPILOT_PROVIDER_TYPE": "openai",
-      "COPILOT_MODEL": "gpt-oss-20b",
-      "COPILOT_PROVIDER_MAX_PROMPT_TOKENS": 32000,
-      "COPILOT_PROVIDER_MAX_OUTPUT_TOKENS": 64000,
-      "COPILOT_OFFLINE": true
-    },
-    "gpt-oss-20b-llama.cpp": {
-      "COPILOT_PROVIDER_BASE_URL": "http://localhost:8080/v1",
       "COPILOT_PROVIDER_API_KEY": "dummy",
       "COPILOT_PROVIDER_TYPE": "openai",
       "COPILOT_MODEL": "gpt-oss-20b",

@@ -21,26 +21,8 @@ Create `~/.config/copilot-local/settings.json` and define one or more profiles:
 
 ```json
 {
-  "gpt-oss-20b-ollama": {
+  "gpt-oss-20b": {
     "COPILOT_PROVIDER_BASE_URL": "http://localhost:11434/v1",
-    "COPILOT_PROVIDER_API_KEY": "dummy",
-    "COPILOT_PROVIDER_TYPE": "openai",
-    "COPILOT_MODEL": "gpt-oss-20b",
-    "COPILOT_PROVIDER_MAX_PROMPT_TOKENS": 32000,
-    "COPILOT_PROVIDER_MAX_OUTPUT_TOKENS": 64000,
-    "COPILOT_OFFLINE": true
-  },
-  "gpt-oss-20b-lmstudio": {
-    "COPILOT_PROVIDER_BASE_URL": "http://localhost:1234/v1",
-    "COPILOT_PROVIDER_API_KEY": "dummy",
-    "COPILOT_PROVIDER_TYPE": "openai",
-    "COPILOT_MODEL": "gpt-oss-20b",
-    "COPILOT_PROVIDER_MAX_PROMPT_TOKENS": 32000,
-    "COPILOT_PROVIDER_MAX_OUTPUT_TOKENS": 64000,
-    "COPILOT_OFFLINE": true
-  },
-  "gpt-oss-20b-llama.cpp": {
-    "COPILOT_PROVIDER_BASE_URL": "http://localhost:8080/v1",
     "COPILOT_PROVIDER_API_KEY": "dummy",
     "COPILOT_PROVIDER_TYPE": "openai",
     "COPILOT_MODEL": "gpt-oss-20b",
@@ -71,14 +53,14 @@ If no arguments are passed after the profile name, `copilot -i ""` is launched i
 ### Examples
 
 ```bash
-# Interactive mode with ollama
-copilot-local gpt-oss-20b-ollama
+# Interactive mode
+copilot-local gpt-oss-20b
 
 # Pass arguments to copilot
-copilot-local gpt-oss-20b-lmstudio -- explain
+copilot-local gpt-oss-20b -- explain
 
 # Use a custom config file
-copilot-local gpt-oss-20b-ollama --config ~/my-settings.json
+copilot-local gpt-oss-20b --config ~/my-settings.json
 ```
 
 ## See also
