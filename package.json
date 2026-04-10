@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Wrapper for GitHub Copilot CLI to use local LLMs",
   "files": [
-    "dist",
+    "dist/index.js",
     "README.md",
     "LICENSE"
   ],
