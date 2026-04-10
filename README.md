@@ -1,6 +1,6 @@
 # copilot-local
 
-A wrapper CLI for [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli) that makes it easy to use local LLMs. It reads environment variables from a profile-based config file and launches the `copilot` command with them set.
+A wrapper CLI for [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli) that makes it easy to use local LLMs. It reads environment variables from a config file and launches the `copilot` command with them set.
 
 ## Requirements
 
@@ -48,7 +48,7 @@ copilot-local <MODEL> [--config FILE] [-- copilot args]
 | `--config FILE` | Path to the config file (default: `~/.config/copilot-local/settings.json`) |
 | args after `--` | Passed through directly to `copilot`                                       |
 
-If no arguments are passed after the profile name, `copilot -i ""` is launched in interactive mode.
+If no arguments are passed after the model name, `copilot -i ""` is launched in interactive mode.
 
 ### Examples
 
@@ -92,8 +92,8 @@ The config file does not exist at the default path (`~/.config/copilot-local/set
 Create the file as shown in the [Configuration](#configuration) section, or pass a custom path with `--config`.
 
 **`Error: '<model>' not found`**
-The profile name you passed does not exist in the config file.
-The error message lists the available profile names.
+The model name you passed does not exist in the config file.
+The error message lists the available model names.
 
 ## See also
 
