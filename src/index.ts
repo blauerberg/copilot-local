@@ -41,8 +41,10 @@ cli
       }
 
       if (!(profileName in config)) {
+        const available = Object.keys(config).join(", ");
         process.stderr.write(
-          `Error: '${profileName}' not found in ${configPath}\n`,
+          `Error: '${profileName}' not found in ${configPath}\n` +
+            `Available models: ${available}\n`,
         );
         process.exit(1);
       }
