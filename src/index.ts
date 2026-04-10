@@ -1,9 +1,14 @@
-import { spawnSync } from 'child_process';
-import { readFileSync, existsSync } from 'fs';
-import { homedir } from 'os';
-import { join } from 'path';
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
-const DEFAULT_CONFIG = join(homedir(), '.config', 'copilot-local', 'settings.json');
+const DEFAULT_CONFIG = join(
+  homedir(),
+  ".config",
+  "copilot-local",
+  "settings.json",
+);
 
 function showHelp(configPath: string): void {
   process.stderr.write(`Usage: copilot-local MODEL [--config FILE] [-- copilot args]
@@ -30,22 +35,22 @@ Config file format (${configPath}):
 
 const args = process.argv.slice(2);
 let configPath = DEFAULT_CONFIG;
-let profileName = '';
+let profileName = "";
 const copilotArgs: string[] = [];
 
 let i = 0;
 while (i < args.length) {
   const arg = args[i];
-  if (arg === '-h' || arg === '--help') {
+  if (arg === "-h" || arg === "--help") {
     showHelp(configPath);
     process.exit(0);
-  } else if (arg === '--config') {
-    configPath = args[++i] ?? '';
+  } else if (arg === "--config") {
+    configPath = args[++i] ?? "";
     i++;
-  } else if (arg === '--') {
+  } else if (arg === "--") {
     copilotArgs.push(...args.slice(i + 1));
     break;
-  } else if (arg.startsWith('-')) {
+  } else if (arg.startsWith("-")) {
     copilotArgs.push(arg);
     i++;
   } else {
@@ -59,7 +64,7 @@ while (i < args.length) {
 }
 
 if (!profileName) {
-  process.stderr.write('Error: model name is required\n');
+  process.stderr.write("Error: model name is required\n");
   showHelp(configPath);
   process.exit(1);
 }
@@ -71,7 +76,10 @@ if (!existsSync(configPath)) {
 
 let config: Record<string, Record<string, unknown>>;
 try {
-  config = JSON.parse(readFileSync(configPath, 'utf8')) as Record<string, Record<string, unknown>>;
+  config = JSON.parse(readFileSync(configPath, "utf8")) as Record<
+    string,
+    Record<string, unknown>
+  >;
 } catch {
   process.stderr.write(`Error: failed to parse config file: ${configPath}\n`);
   process.exit(1);
@@ -91,16 +99,21 @@ for (const [key, value] of Object.entries(config[profileName])) {
   }
 }
 
-if (!process.env['COPILOT_MODEL']) {
-  process.stderr.write(`Error: COPILOT_MODEL is not set in config '${profileName}'\n`);
+if (!process.env.COPILOT_MODEL) {
+  process.stderr.write(
+    `Error: COPILOT_MODEL is not set in config '${profileName}'\n`,
+  );
   process.exit(1);
 }
 
-process.stderr.write(`model: ${process.env['COPILOT_MODEL']}\n`);
-if (process.env['COPILOT_PROVIDER_BASE_URL']) {
-  process.stderr.write(`url:   ${process.env['COPILOT_PROVIDER_BASE_URL']}\n`);
+process.stderr.write(`model: ${process.env.COPILOT_MODEL}\n`);
+if (process.env.COPILOT_PROVIDER_BASE_URL) {
+  process.stderr.write(`url:   ${process.env.COPILOT_PROVIDER_BASE_URL}\n`);
 }
 
-const finalArgs = copilotArgs.length > 0 ? copilotArgs : ['-i', ''];
-const result = spawnSync('copilot', finalArgs, { stdio: 'inherit', env: process.env });
+const finalArgs = copilotArgs.length > 0 ? copilotArgs : ["-i", ""];
+const result = spawnSync("copilot", finalArgs, {
+  stdio: "inherit",
+  env: process.env,
+});
 process.exit(result.status ?? 1);
