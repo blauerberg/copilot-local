@@ -14,9 +14,9 @@ Claude Code supports [loading environment variables from a JSON config file](htt
 ## Installation
 
 ```bash
-npm install -g copilot-local
+npm install -g @blauerberg/copilot-local
 # or run on demand with npx
-npx copilot-local <model>
+npx @blauerberg/copilot-local <model>
 ```
 
 ## Configuration
