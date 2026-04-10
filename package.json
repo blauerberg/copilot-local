@@ -2,6 +2,11 @@
   "name": "copilot-local",
   "version": "0.1.0",
   "description": "Wrapper for GitHub Copilot CLI to use local LLMs",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
   "bin": {
     "copilot-local": "./dist/index.js"
@@ -13,6 +18,23 @@
     "lint": "biome check",
     "format": "biome format --write"
   },
+  "keywords": [
+    "copilot",
+    "llm",
+    "local",
+    "ollama",
+    "cli"
+  ],
+  "author": "blauerberg",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blauerberg/copilot-local"
+  },
+  "bugs": {
+    "url": "https://github.com/blauerberg/copilot-local/issues"
+  },
+  "homepage": "https://github.com/blauerberg/copilot-local#readme",
   "engines": {
     "node": ">=22"
   },
