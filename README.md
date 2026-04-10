@@ -63,6 +63,24 @@ copilot-local gpt-oss-20b -- version
 copilot-local gpt-oss-20b --config ~/my-settings.json
 ```
 
+## Shell Completion
+
+Tab completion for model names can be enabled with the `completions` command.
+
+**zsh** — add to `~/.zshrc`:
+
+```zsh
+eval "$(copilot-local completions zsh)"
+```
+
+**bash** — add to `~/.bashrc`:
+
+```bash
+eval "$(copilot-local completions bash)"
+```
+
+After reloading your shell, pressing `<Tab>` after `copilot-local` will show the model names defined in your config file as candidates.
+
 ## Troubleshooting
 
 **`Error: 'copilot' command not found`**

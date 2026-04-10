@@ -11,7 +11,69 @@ const DEFAULT_CONFIG = join(
   "settings.json",
 );
 
+function loadConfig(
+  configPath: string,
+): Record<string, Record<string, unknown>> | null {
+  if (!existsSync(configPath)) return null;
+  try {
+    return JSON.parse(readFileSync(configPath, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+const ZSH_COMPLETION_SCRIPT = `\
+_copilot_local() {
+  local -a models
+  models=(\${(f)"\$(copilot-local completions --list 2>/dev/null)"})
+  _arguments \\
+    '1:model name:(\${models[@]})' \\
+    '--config[Path to config JSON]:file:_files' \\
+    '--help[Show help]' \\
+    '--version[Show version]'
+}
+compdef _copilot_local copilot-local
+`;
+
+const BASH_COMPLETION_SCRIPT = `\
+_copilot_local_complete() {
+  local cur="\${COMP_WORDS[COMP_CWORD]}"
+  local models
+  models=\$(copilot-local completions --list 2>/dev/null)
+  COMPREPLY=(\$(compgen -W "\$models" -- "\$cur"))
+}
+complete -F _copilot_local_complete copilot-local
+`;
+
 const cli = cac("copilot-local");
+
+cli
+  .command("completions [shell]", "Output shell completion script")
+  .option("--config <file>", "Path to config JSON", { default: DEFAULT_CONFIG })
+  .option("--list", "List available model names (used by completion scripts)")
+  .action(
+    (
+      shell: string | undefined,
+      options: { config: string; list?: boolean },
+    ) => {
+      if (options.list) {
+        const config = loadConfig(options.config);
+        if (config) {
+          process.stdout.write(`${Object.keys(config).join("\n")}\n`);
+        }
+        return;
+      }
+      const targetShell = shell ?? "zsh";
+      if (targetShell === "zsh") {
+        process.stdout.write(ZSH_COMPLETION_SCRIPT);
+      } else if (targetShell === "bash") {
+        process.stdout.write(BASH_COMPLETION_SCRIPT);
+      } else {
+        process.stderr.write(`Error: unsupported shell: ${targetShell}\n`);
+        process.exit(1);
+      }
+    },
+  );
 
 cli
   .command("<model>", "Model name")

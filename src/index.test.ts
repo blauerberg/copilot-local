@@ -111,4 +111,60 @@ describe("copilot-local CLI", () => {
     expect(status).toBe(1);
     expect(stderr).toContain("'copilot' command not found");
   });
+
+  describe("completions command", () => {
+    it("lists model names with --list", () => {
+      writeFileSync(
+        configPath,
+        JSON.stringify({
+          "model-a": { COPILOT_MODEL: "model-a" },
+          "model-b": { COPILOT_MODEL: "model-b" },
+        }),
+      );
+      const { stdout, status } = runCli([
+        "completions",
+        "--list",
+        "--config",
+        configPath,
+      ]);
+      expect(status).toBe(0);
+      expect(stdout).toContain("model-a");
+      expect(stdout).toContain("model-b");
+    });
+
+    it("outputs nothing with --list when config file does not exist", () => {
+      const { stdout, status } = runCli([
+        "completions",
+        "--list",
+        "--config",
+        "/nonexistent/settings.json",
+      ]);
+      expect(status).toBe(0);
+      expect(stdout).toBe("");
+    });
+
+    it("outputs zsh completion script", () => {
+      const { stdout, status } = runCli(["completions", "zsh"]);
+      expect(status).toBe(0);
+      expect(stdout).toContain("compdef _copilot_local copilot-local");
+    });
+
+    it("outputs bash completion script", () => {
+      const { stdout, status } = runCli(["completions", "bash"]);
+      expect(status).toBe(0);
+      expect(stdout).toContain("complete -F _copilot_local_complete copilot-local");
+    });
+
+    it("defaults to zsh when no shell argument given", () => {
+      const { stdout, status } = runCli(["completions"]);
+      expect(status).toBe(0);
+      expect(stdout).toContain("compdef _copilot_local copilot-local");
+    });
+
+    it("exits 1 for unsupported shell", () => {
+      const { stderr, status } = runCli(["completions", "fish"]);
+      expect(status).toBe(1);
+      expect(stderr).toContain("Error: unsupported shell: fish");
+    });
+  });
 });
