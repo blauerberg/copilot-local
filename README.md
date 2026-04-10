@@ -91,35 +91,9 @@ Follow the [installation guide](https://docs.github.com/en/copilot/how-tos/copil
 The config file does not exist at the default path (`~/.config/copilot-local/settings.json`).
 Create the file as shown in the [Configuration](#configuration) section, or pass a custom path with `--config`.
 
-**`Error: failed to parse config file`**
-The config file contains invalid JSON. Validate it with a JSON linter or run:
-
-```bash
-node -e "JSON.parse(require('fs').readFileSync(process.env.HOME+'/.config/copilot-local/settings.json','utf8'))"
-```
-
 **`Error: '<model>' not found`**
 The profile name you passed does not exist in the config file.
 The error message lists the available profile names.
-
-## Contributing
-
-```bash
-# Install dependencies
-npm install
-
-# Build (compiles TypeScript to dist/)
-npm run build
-
-# Run linter
-npm run lint
-
-# Auto-fix formatting
-npm run format
-
-# Run tests
-npm test
-```
 
 ## See also
 
