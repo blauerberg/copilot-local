@@ -1,5 +1,7 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import type { Server } from "node:http";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -21,6 +23,28 @@ function runCli(
     stderr: result.stderr ?? "",
     status: result.status,
   };
+}
+
+// Async variant: does not block the event loop, required when the CLI needs
+// to reach a mock server running in the same process.
+function runCliAsync(
+  args: string[],
+  env: NodeJS.ProcessEnv = {},
+): Promise<{ stdout: string; stderr: string; status: number | null }> {
+  return new Promise((resolve) => {
+    const child = spawn(NODE, [CLI, ...args], {
+      env: { ...process.env, ...env },
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString();
+    });
+    child.on("close", (status) => resolve({ stdout, stderr, status }));
+  });
 }
 
 describe("copilot-local CLI", () => {
@@ -167,6 +191,130 @@ describe("copilot-local CLI", () => {
       const { stderr, status } = runCli(["completions", "fish"]);
       expect(status).toBe(1);
       expect(stderr).toContain("Error: unsupported shell: fish");
+    });
+  });
+
+  describe("generate-config command", () => {
+    let server: Server;
+    let endpoint: string;
+
+    function startServer(
+      handler: (
+        req: import("node:http").IncomingMessage,
+        res: import("node:http").ServerResponse,
+      ) => void,
+    ): Promise<void> {
+      server = createServer(handler);
+      return new Promise((resolve) =>
+        server.listen(0, "127.0.0.1", () => {
+          const addr = server.address() as { port: number };
+          endpoint = `http://127.0.0.1:${addr.port}/v1/models`;
+          resolve();
+        }),
+      );
+    }
+
+    afterEach(
+      () => new Promise<void>((resolve) => server?.close(() => resolve())),
+    );
+
+    it("outputs config JSON for each model returned by the endpoint", async () => {
+      await startServer((_req, res) => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            object: "list",
+            data: [{ id: "model-a" }, { id: "model-b" }],
+          }),
+        );
+      });
+
+      const { stdout, status } = await runCliAsync([
+        "generate-config",
+        "--models-endpoint",
+        endpoint,
+      ]);
+      expect(status).toBe(0);
+      const config = JSON.parse(stdout) as Record<
+        string,
+        Record<string, unknown>
+      >;
+      expect(Object.keys(config)).toEqual(["model-a", "model-b"]);
+      expect(config["model-a"].COPILOT_MODEL).toBe("model-a");
+      expect(config["model-a"].COPILOT_PROVIDER_BASE_URL).toBe(
+        endpoint.replace(/\/models$/, ""),
+      );
+      expect(config["model-a"].COPILOT_OFFLINE).toBe(false);
+      expect(config["model-a"].COPILOT_PROVIDER_API_KEY).toBe("<YOUR_API_KEY>");
+    });
+
+    it("exits 1 when --models-endpoint is not specified", async () => {
+      const { stderr, status } = await runCliAsync(["generate-config"]);
+      expect(status).toBe(1);
+      expect(stderr).toContain("Error: --models-endpoint is required");
+    });
+
+    it("exits 1 when the endpoint returns HTTP 500", async () => {
+      await startServer((_req, res) => {
+        res.writeHead(500);
+        res.end("Internal Server Error");
+      });
+
+      const { stderr, status } = await runCliAsync([
+        "generate-config",
+        "--models-endpoint",
+        endpoint,
+      ]);
+      expect(status).toBe(1);
+      expect(stderr).toContain("Error: models endpoint returned HTTP 500");
+    });
+
+    it("exits 1 when the response format is not OpenAI-compatible", async () => {
+      await startServer((_req, res) => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ models: [{ name: "some-model" }] }));
+      });
+
+      const { stderr, status } = await runCliAsync([
+        "generate-config",
+        "--models-endpoint",
+        endpoint,
+      ]);
+      expect(status).toBe(1);
+      expect(stderr).toContain("Error: unexpected response format from");
+    });
+
+    it("exits 1 when the endpoint returns an empty model list", async () => {
+      await startServer((_req, res) => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ object: "list", data: [] }));
+      });
+
+      const { stderr, status } = await runCliAsync([
+        "generate-config",
+        "--models-endpoint",
+        endpoint,
+      ]);
+      expect(status).toBe(1);
+      expect(stderr).toContain("Error: no models found at");
+    });
+
+    it("exits 1 when the endpoint is unreachable", async () => {
+      // Get a free port then immediately close it to guarantee ECONNREFUSED
+      const tempServer = createServer();
+      await new Promise<void>((resolve) =>
+        tempServer.listen(0, "127.0.0.1", resolve),
+      );
+      const { port: closedPort } = tempServer.address() as { port: number };
+      await new Promise<void>((resolve) => tempServer.close(() => resolve()));
+
+      const { stderr, status } = await runCliAsync([
+        "generate-config",
+        "--models-endpoint",
+        `http://127.0.0.1:${closedPort}/v1/models`,
+      ]);
+      expect(status).toBe(1);
+      expect(stderr).toContain("Error: failed to fetch models from");
     });
   });
 });

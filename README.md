@@ -21,7 +21,20 @@ npx @blauerberg/copilot-local <model>
 
 ## Configuration
 
-Create `~/.config/copilot-local/settings.json` and define one or more local models:
+### Generate a config file automatically
+
+If your LLM server exposes an OpenAI-compatible `/v1/models` endpoint (llama.cpp, LM Studio, Ollama 0.1.24+, etc.), you can generate a config template automatically:
+
+```bash
+copilot-local generate-config --models-endpoint http://localhost:11434/v1/models \
+  > ~/.config/copilot-local/settings.json
+```
+
+This fetches the model list from the endpoint and writes a template with all required environment variables pre-filled. Open the file and replace `<YOUR_API_KEY>` with the actual API key (or any non-empty string if the server doesn't require one).
+
+### Manual setup
+
+Alternatively, create `~/.config/copilot-local/settings.json` manually and define one or more local models:
 
 ```json
 {
@@ -42,6 +55,8 @@ Run `copilot help providers` for details on available environment variables.
 
 ## Usage
 
+### Run with a model
+
 ```bash
 copilot-local <MODEL> [--config FILE] [-- copilot args]
 ```
@@ -54,8 +69,6 @@ copilot-local <MODEL> [--config FILE] [-- copilot args]
 
 If no arguments are passed after the model name, `copilot -i ""` is launched in interactive mode.
 
-### Examples
-
 ```bash
 # Interactive mode
 copilot-local gpt-oss-20b
@@ -65,6 +78,23 @@ copilot-local gpt-oss-20b -- version
 
 # Use a custom config file
 copilot-local gpt-oss-20b --config ~/my-settings.json
+```
+
+### Generate a config template
+
+```bash
+copilot-local generate-config --models-endpoint <URL>
+```
+
+| Option | Description |
+| --- | --- |
+| `--models-endpoint <URL>` | OpenAI-compatible `/v1/models` endpoint (required) |
+
+Prints a JSON config template to stdout. Redirect to a file to save it:
+
+```bash
+copilot-local generate-config --models-endpoint http://localhost:11434/v1/models \
+  > ~/.config/copilot-local/settings.json
 ```
 
 ## Shell Completion

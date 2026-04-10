@@ -45,7 +45,99 @@ _copilot_local_complete() {
 complete -F _copilot_local_complete copilot-local
 `;
 
+function deriveBaseUrl(modelsEndpoint: string): string {
+  return modelsEndpoint.replace(/\/models$/, "");
+}
+
+function buildConfigTemplate(
+  modelsEndpoint: string,
+  models: string[],
+): Record<string, Record<string, unknown>> {
+  const baseUrl = deriveBaseUrl(modelsEndpoint);
+  const config: Record<string, Record<string, unknown>> = {};
+  for (const model of models) {
+    config[model] = {
+      COPILOT_PROVIDER_BASE_URL: baseUrl,
+      COPILOT_PROVIDER_API_KEY: "<YOUR_API_KEY>",
+      COPILOT_PROVIDER_TYPE: "openai",
+      COPILOT_MODEL: model,
+      COPILOT_PROVIDER_MAX_PROMPT_TOKENS: 32000,
+      COPILOT_PROVIDER_MAX_OUTPUT_TOKENS: 64000,
+      COPILOT_OFFLINE: false,
+    };
+  }
+  return config;
+}
+
 const cli = cac("copilot-local");
+
+cli
+  .command(
+    "generate-config",
+    "Generate a config file template from a models endpoint",
+  )
+  .option(
+    "--models-endpoint <url>",
+    "OpenAI-compatible /v1/models endpoint URL",
+  )
+  .action((options: { modelsEndpoint?: string }) => {
+    const endpoint = options.modelsEndpoint;
+    if (!endpoint) {
+      process.stderr.write("Error: --models-endpoint is required\n");
+      process.exit(1);
+      return;
+    }
+
+    (async () => {
+      let response: Response;
+      try {
+        response = await fetch(endpoint, {
+          signal: AbortSignal.timeout(10_000),
+        });
+      } catch (e) {
+        process.stderr.write(
+          `Error: failed to fetch models from ${endpoint}: ${(e as Error).message}\n`,
+        );
+        process.exit(1);
+        return;
+      }
+
+      if (!response.ok) {
+        process.stderr.write(
+          `Error: models endpoint returned HTTP ${response.status}\n`,
+        );
+        process.exit(1);
+        return;
+      }
+
+      const json = (await response.json()) as unknown;
+      if (
+        typeof json !== "object" ||
+        json === null ||
+        !Array.isArray((json as { data?: unknown }).data)
+      ) {
+        process.stderr.write(
+          `Error: unexpected response format from ${endpoint}\n`,
+        );
+        process.exit(1);
+        return;
+      }
+
+      const models = (json as { data: { id: unknown }[] }).data
+        .map((m) => m.id)
+        .filter((id): id is string => typeof id === "string");
+
+      if (models.length === 0) {
+        process.stderr.write(`Error: no models found at ${endpoint}\n`);
+        process.exit(1);
+        return;
+      }
+
+      const config = buildConfigTemplate(endpoint, models);
+      process.stdout.write(`${JSON.stringify(config, null, 2)}\n`);
+      process.exit(0);
+    })();
+  });
 
 cli
   .command("completions [shell]", "Output shell completion script")
