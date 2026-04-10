@@ -75,6 +75,18 @@ cli
       stdio: "inherit",
       env: process.env,
     });
+    if (result.error) {
+      const err = result.error as NodeJS.ErrnoException;
+      if (err.code === "ENOENT") {
+        process.stderr.write(
+          "Error: 'copilot' command not found. Please install GitHub Copilot CLI.\n" +
+            "  https://docs.github.com/en/copilot/how-tos/copilot-cli\n",
+        );
+      } else {
+        process.stderr.write(`Error: ${err.message}\n`);
+      }
+      process.exit(1);
+    }
     process.exit(result.status ?? 1);
   });
 
