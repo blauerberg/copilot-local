@@ -17,7 +17,7 @@ npx copilot-local <model>
 
 ## Configuration
 
-Create `~/.config/copilot-local/settings.json` and define one or more profiles:
+Create `~/.config/copilot-local/settings.json` and define one or more local models:
 
 ```json
 {
@@ -42,11 +42,11 @@ Run `copilot help providers` for details on available environment variables.
 copilot-local <MODEL> [--config FILE] [-- copilot args]
 ```
 
-| Argument | Description |
-|---|---|
-| `MODEL` | Profile name defined in the config file (required) |
+| Argument        | Description                                                                |
+| --------------- | -------------------------------------------------------------------------- |
+| `MODEL`         | Profile name defined in the config file (required)                         |
 | `--config FILE` | Path to the config file (default: `~/.config/copilot-local/settings.json`) |
-| args after `--` | Passed through directly to `copilot` |
+| args after `--` | Passed through directly to `copilot`                                       |
 
 If no arguments are passed after the profile name, `copilot -i ""` is launched in interactive mode.
 
