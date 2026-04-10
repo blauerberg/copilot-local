@@ -152,7 +152,9 @@ describe("copilot-local CLI", () => {
     it("outputs bash completion script", () => {
       const { stdout, status } = runCli(["completions", "bash"]);
       expect(status).toBe(0);
-      expect(stdout).toContain("complete -F _copilot_local_complete copilot-local");
+      expect(stdout).toContain(
+        "complete -F _copilot_local_complete copilot-local",
+      );
     });
 
     it("defaults to zsh when no shell argument given", () => {
