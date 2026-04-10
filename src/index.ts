@@ -17,7 +17,7 @@ cli
   .command("<model>", "Model name")
   .option("--config <file>", "Path to config JSON", { default: DEFAULT_CONFIG })
   .action(
-    (profileName: string, options: { config: string; "--"?: string[] }) => {
+    (modelName: string, options: { config: string; "--"?: string[] }) => {
       const configPath = options.config;
       const copilotArgs = options["--"] ?? [];
 
@@ -40,16 +40,16 @@ cli
         throw new Error(); // unreachable, for definite assignment
       }
 
-      if (!(profileName in config)) {
+      if (!(modelName in config)) {
         const available = Object.keys(config).join(", ");
         process.stderr.write(
-          `Error: '${profileName}' not found in ${configPath}\n` +
+          `Error: '${modelName}' not found in ${configPath}\n` +
             `Available models: ${available}\n`,
         );
         process.exit(1);
       }
 
-      for (const [key, value] of Object.entries(config[profileName])) {
+      for (const [key, value] of Object.entries(config[modelName])) {
         if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) {
           process.env[key] = String(value);
         } else {
@@ -61,7 +61,7 @@ cli
 
       if (!process.env.COPILOT_MODEL) {
         process.stderr.write(
-          `Error: COPILOT_MODEL is not set in config '${profileName}'\n`,
+          `Error: COPILOT_MODEL is not set in config '${modelName}'\n`,
         );
         process.exit(1);
       }
