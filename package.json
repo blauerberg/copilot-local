@@ -11,7 +11,8 @@
     "postbuild": "printf '#!/usr/bin/env node\\n' | cat - dist/index.js > dist/index.js.tmp && mv dist/index.js.tmp dist/index.js && chmod +x dist/index.js",
     "prepare": "npm run build",
     "lint": "biome check",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=22"
@@ -19,7 +20,8 @@
   "devDependencies": {
     "@biomejs/biome": "^2.4.11",
     "@types/node": "^25.6.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.4"
   },
   "dependencies": {
     "cac": "^7.0.0"
