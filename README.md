@@ -57,7 +57,7 @@ If no arguments are passed after the profile name, `copilot -i ""` is launched i
 copilot-local gpt-oss-20b
 
 # Pass arguments to copilot
-copilot-local gpt-oss-20b -- explain
+copilot-local gpt-oss-20b -- version
 
 # Use a custom config file
 copilot-local gpt-oss-20b --config ~/my-settings.json
