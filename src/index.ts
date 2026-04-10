@@ -25,7 +25,7 @@ function loadConfig(
 const ZSH_COMPLETION_SCRIPT = `\
 _copilot_local() {
   local -a models
-  models=(\${(f)"\$(copilot-local completions --list 2>/dev/null)"})
+  models=(\${(f)"$(copilot-local completions --list 2>/dev/null)"})
   _arguments \\
     '1:model name:(\${models[@]})' \\
     '--config[Path to config JSON]:file:_files' \\
@@ -39,8 +39,8 @@ const BASH_COMPLETION_SCRIPT = `\
 _copilot_local_complete() {
   local cur="\${COMP_WORDS[COMP_CWORD]}"
   local models
-  models=\$(copilot-local completions --list 2>/dev/null)
-  COMPREPLY=(\$(compgen -W "\$models" -- "\$cur"))
+  models=$(copilot-local completions --list 2>/dev/null)
+  COMPREPLY=($(compgen -W "$models" -- "$cur"))
 }
 complete -F _copilot_local_complete copilot-local
 `;
